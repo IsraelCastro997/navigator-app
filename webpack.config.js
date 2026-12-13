@@ -122,33 +122,4 @@ module.exports = (env = {}, argv = {}) => {
                 'react-native-permissions': shim('permissions.js'),
                 'react-native-signature-canvas': shim('signature-canvas.jsx'),
             },
-        },
-        plugins: [
-            new webpack.ProvidePlugin({ process: 'process/browser.js', __ariaState: [shim('aria.js'), 'ariaState'], __ariaValue: [shim('aria.js'), 'ariaValue'] }),
-            new webpack.DefinePlugin({
-                __DEV__: JSON.stringify(!production),
-                __WEB_CONFIG__: JSON.stringify(publicConfig()),
-                __APP_VERSION__: JSON.stringify(require('./package.json').version),
-                // The hosted preview (src/v3/preview/hosted.web.ts): AppHelm's brand preview and store
-                // screenshots. On sample data, with no server; every other build leaves it out.
-                __NAVIGATOR_PREVIEW__: JSON.stringify(process.env.NAVIGATOR_PREVIEW === 'true'),
-                'process.env.TAMAGUI_TARGET': JSON.stringify('web'),
-            }),
-            new HtmlWebpackPlugin({ template: root('web', 'index.html'), title: process.env.APP_NAME || 'Navigator', favicon: root('assets', 'icon.png') }),
-        ],
-        devServer: {
-            port: Number(process.env.WEB_PORT) || 8080,
-            historyApiFallback: true,
-            hot: true,
-            client: { overlay: { warnings: false, runtimeErrors: true } },
-        },
-        ignoreWarnings: [
-            // React 19 removed these from react-dom. react-native-web only calls them from its legacy
-            // `render` API, which index.web.tsx doesn't use, and findNodeHandle falls back without one.
-            { module: /react-native-web[\\/]dist[\\/]exports[\\/](findNodeHandle|render|unmountComponentAtNode)/ },
-            // A re-exported TypeScript type, erased by Babel.
-            { module: /@backpackapp-io[\\/]react-native-toast/, message: /ToastAnimationType/ },
-        ],
-        stats: 'errors-warnings',
-    };
-};
+        },;

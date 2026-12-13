@@ -43,8 +43,6 @@ android/app/src/main/assets/index.android.bundle
 node_modules/
 npm-debug.log
 yarn-error.log
-.env
-.env.*
 
 # BUCK
 buck-out/
@@ -106,3 +104,4 @@ src/v3/generated/
 
 # Web build
 dist/
+config.bat
