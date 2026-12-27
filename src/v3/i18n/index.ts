@@ -94,6 +94,9 @@ export interface TranslateOptions {
  * `t('ordersScreen.progress', { completed: 2, total: 7 })`
  */
 export function t(key: string, options: TranslateOptions = {}): string {
+    if (!I18n.translations?.es) {
+        I18n.translations = catalogues;
+    }
     const { defaultValue, ...rest } = options;
     const result = I18n.t(key, rest);
     // i18n-js says a key is absent as "[missing "en.key" translation]"; a real
@@ -116,6 +119,9 @@ export function currentLocale(): string {
 }
 
 export function setLocale(locale: string): void {
+    if (!I18n.translations?.es) {
+        I18n.translations = catalogues;
+    }
     I18n.locale = locale;
 }
 

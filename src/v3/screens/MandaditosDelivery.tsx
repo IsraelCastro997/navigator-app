@@ -22,13 +22,13 @@ function MandaditosStepGuide({ status }: { status: string }) {
     const stepNumber = index >= 0 ? index + 1 : 0;
 
     return (
-        <YStack gap="$2.5" padding="$3.5" backgroundColor="$surface" borderRadius={16} borderWidth={1} borderColor="$primary">
+        <YStack gap={10} padding={14} backgroundColor="$surface" borderRadius={16} borderWidth={1} borderColor="$primary">
             <XStack justifyContent="space-between" alignItems="center">
                 <Micro fontWeight="800" color="$primary" textTransform="uppercase">
                     {current ? `Paso ${stepNumber} de ${MANDADITOS_STEPS.length} · ${current.label}` : `Estado actual: ${status || 'Pendiente'}`}
                 </Micro>
             </XStack>
-            <XStack gap="$1.5">
+            <XStack gap={6}>
                 {MANDADITOS_STEPS.map((step, i) => (
                     <YStack
                         key={step.code}
