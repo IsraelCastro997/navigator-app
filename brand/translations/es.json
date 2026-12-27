@@ -1,0 +1,35 @@
+{
+  "tabs": {
+    "today": "Inicio",
+    "orders": "Pedidos",
+    "inbox": "Chat",
+    "account": "Cuenta",
+    "route": "Ruta"
+  },
+  "home": {
+    "duty": {
+      "on": "En línea",
+      "off": "Desconectado",
+      "change": "Cambiar disponibilidad"
+    },
+    "empty": {
+      "headline": "Estás en línea",
+      "waiting": "Esperando nuevos mandaditos",
+      "offlineHeadline": "Estás desconectado",
+      "offlineWaiting": "Actívate para recibir mandaditos"
+    },
+    "idle": {
+      "lastJob": "Último pedido",
+      "completedOn": "Completado %{when}"
+    },
+    "shortcuts": {
+      "issue": "Reportar problema",
+      "offers": "Ofertas disponibles",
+      "newOrder": "Nuevo pedido"
+    }
+  },
+  "notifications": {
+    "bellUnread": "%{count} notificaciones sin leer",
+    "bell": "Notificaciones"
+  }
+}

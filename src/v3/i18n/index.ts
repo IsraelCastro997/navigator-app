@@ -68,7 +68,7 @@ if (typeof __DEV__ !== 'undefined' && __DEV__) {
 }
 
 I18n.fallbacks = true;
-I18n.defaultLocale = DEFAULT_LOCALE;
+I18n.defaultLocale = 'en';
 I18n.locale = DEFAULT_LOCALE;
 I18n.translations = catalogues;
 
