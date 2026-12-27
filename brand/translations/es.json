@@ -1,4 +1,18 @@
 {
+  "common": {
+    "back": "Volver",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Guardar",
+    "retry": "Reintentar",
+    "loading": "Cargando...",
+    "done": "Listo",
+    "next": "Siguiente",
+    "yes": "Sí",
+    "no": "No",
+    "ok": "Entendido"
+  },
   "tabs": {
     "today": "Inicio",
     "orders": "Pedidos",
@@ -27,6 +41,49 @@
       "offers": "Ofertas disponibles",
       "newOrder": "Nuevo pedido"
     }
+  },
+  "orders": {
+    "title": "Mis pedidos",
+    "active": "Activos",
+    "completed": "Completados",
+    "empty": "No tienes pedidos en esta sección.",
+    "emptyActive": "No tienes mandaditos activos ahora.",
+    "emptyCompleted": "Aún no has completado mandaditos hoy."
+  },
+  "orderDetail": {
+    "nextStep": "Siguiente paso",
+    "slideToConfirm": "Desliza para confirmar",
+    "confirmStep": "Confirmar paso",
+    "waitingDispatch": "Esperando despacho de administración",
+    "chat": "Chat con administración",
+    "chatUnread": "%{count} mensajes sin leer",
+    "reportIssue": "Reportar un problema",
+    "queuedOffline": "Guardado sin conexión. Se enviará al recuperar señal.",
+    "updateFailed": "No se pudo actualizar el pedido",
+    "sections": {
+      "now": "Ahora",
+      "trip": "Ruta",
+      "items": "Productos",
+      "people": "Cliente",
+      "files": "Fotos",
+      "activity": "Historial",
+      "info": "Datos"
+    },
+    "activity": {
+      "title": "Historial del pedido",
+      "seeAll": "Ver todo",
+      "statusOpen": "Estado: %{status}"
+    }
+  },
+  "offers": {
+    "title": "Mandaditos disponibles",
+    "accept": "Aceptar mandadito",
+    "decline": "Rechazar",
+    "empty": "No hay mandaditos disponibles en este momento."
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "signOut": "Cerrar sesión"
   },
   "notifications": {
     "bellUnread": "%{count} notificaciones sin leer",
