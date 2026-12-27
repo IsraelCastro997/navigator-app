@@ -148,7 +148,7 @@ export function MandaditosFinancePanel() {
 
             <Button variant="secondary" onPress={() => refresh().catch((error) => setMessage(error.message))}>Actualizar saldo</Button>
             {message ? <Secondary>{message}</Secondary> : null}
-            {finance.notices.map((notice) => <Body key={notice.id}>{notice.kind === 'announcement' ? JSON.parse(notice.snapshot).body : noticeLabels[notice.kind]}</Body>)}
+            {finance.notices.filter((n, idx, arr) => arr.findIndex((x) => x.kind === n.kind) === idx).map((notice) => <Body key={notice.id}>{notice.kind === 'announcement' ? JSON.parse(notice.snapshot).body : noticeLabels[notice.kind]}</Body>)}
             {finance.receipts.map((receipt) => <YStack key={receipt.uuid} gap={4} padding={10} borderRadius={10} backgroundColor="$background">
                 <Body fontWeight="700">{money(receipt.claimed_cents)} · {receiptLabels[receipt.status]}</Body>
                 {receipt.note ? <Secondary>{receipt.note}</Secondary> : null}
@@ -175,23 +175,28 @@ export function MandaditosCashPanel({ orderId }: { orderId: string }) {
     const [key, setKey] = useState('');
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
+    const parsedProducts = Number.parseFloat(products.replace(',', '.'));
+    const parsedCash = Number.parseFloat(cash.replace(',', '.'));
+    const productsCents = Number.isFinite(parsedProducts) && parsedProducts >= 0 ? Math.round(parsedProducts * 100) : -1;
+    const cashCents = Number.isFinite(parsedCash) && parsedCash >= 0 ? Math.round(parsedCash * 100) : -1;
     const save = async () => {
+        if (productsCents < 0 || cashCents < 0) return;
         setBusy(true);
         try {
             const requestKey = key || globalThis.crypto.randomUUID();
             setKey(requestKey);
             await adapter.post(path + '/orders/' + encodeURIComponent(orderId) + '/cash', {
-                products_cents: products, cash_cents: cash, request_key: requestKey,
+                products_cents: String(productsCents), cash_cents: String(cashCents), request_key: requestKey,
             });
             setMessage('Efectivo y costo registrados.');
         } catch (error) { setMessage((error as Error).message); }
         finally { setBusy(false); }
     };
-    return <YStack gap={6} padding={12} backgroundColor="$surface" borderRadius={12} testID="mandaditos-cash">
+    return <YStack gap={8} padding={14} backgroundColor="$surface" borderRadius={14} borderWidth={1} borderColor="$borderColor" testID="mandaditos-cash">
         <Body fontWeight="700">Efectivo de la entrega</Body>
-        <Field label="Costo de productos en centavos" value={products} keyboardType="numeric" onChangeText={(value) => { setProducts(value); setKey(''); }} />
-        <Field label="Efectivo recibido en centavos" value={cash} keyboardType="numeric" onChangeText={(value) => { setCash(value); setKey(''); }} />
-        <Button loading={busy} disabled={!/^\d+$/.test(products) || !/^\d+$/.test(cash)} onPress={() => void save()}>Registrar efectivo</Button>
-        {message ? <Body>{message}</Body> : null}
+        <Field label="Costo de productos (MXN, ej. 120)" value={products} keyboardType="decimal-pad" onChangeText={(value) => { setProducts(value); setKey(''); }} />
+        <Field label="Efectivo recibido (MXN, ej. 200)" value={cash} keyboardType="decimal-pad" onChangeText={(value) => { setCash(value); setKey(''); }} />
+        <Button loading={busy} disabled={productsCents < 0 || cashCents < 0} onPress={() => void save()}>Registrar efectivo</Button>
+        {message ? <Secondary>{message}</Secondary> : null}
     </YStack>;
 }

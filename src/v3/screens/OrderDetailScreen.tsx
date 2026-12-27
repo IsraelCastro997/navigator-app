@@ -293,10 +293,14 @@ export function OrderDetailScreen({
      * dispatch". Otherwise the client-side sequencer, as before.
      */
     const offered = useMemo<Advanceable[]>(() => {
-        if (source === 'server' && serverNext) return serverNext;
+        if (source === 'server' && serverNext && serverNext.length > 0) return serverNext;
         const local = nextActivity(flow, order?.status);
-        return local ? [local] : [];
-    }, [source, serverNext, flow, order?.status]);
+        if (local) return [local];
+        if ((order as { type?: string } | undefined)?.type === 'mandaditos' && String(order?.status).toLowerCase() === 'dispatched') {
+            return [{ code: 'started', status: 'Aceptado', details: 'Aceptado' }];
+        }
+        return [];
+    }, [source, serverNext, flow, order]);
     // The config's `complete` flag, not a list of names: a booking flow may end anywhere.
     const finished = useMemo(() => isFinishedStatus(order?.status, flow), [flow, order?.status]);
     /*
