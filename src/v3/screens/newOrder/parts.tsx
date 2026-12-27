@@ -178,7 +178,7 @@ export type MarkerKind = 'pickup' | 'between' | 'dropoff';
 export function Marker({ kind, number }: { kind: MarkerKind; number?: number }) {
     const fill = kind === 'pickup' ? WAYPOINT_COLORS.pickup : kind === 'dropoff' ? WAYPOINT_COLORS.dropoff : ROUTE_COLOR_PALETTE[0];
     return (
-        <YStack width={30} height={30} borderRadius={15} borderWidth={2} borderColor="#FFFFFF" alignItems="center" justifyContent="center" flexShrink={0} backgroundColor={fill}>
+        <YStack width={30} height={30} borderRadius={15} borderWidth={2} borderColor="#FFFFFF" alignItems="center" justifyContent="center" flexShrink={0} style={{ backgroundColor: fill }}>
             <Body fontSize={12} lineHeight={15} fontWeight="800" color="#FFFFFF">
                 {kind === 'pickup' ? 'P' : kind === 'dropoff' ? 'D' : String(number ?? '')}
             </Body>

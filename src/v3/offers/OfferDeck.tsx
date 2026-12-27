@@ -34,6 +34,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { XStack, YStack, useTheme } from 'tamagui';
 import { Body } from '../ui/Text';
+import { MandaditosOfferEarnings } from '../screens/MandaditosFinance';
 import { Banner } from '../ui/Banner';
 import { DriverPuck } from '../ui/DriverPuck';
 import { CasedPolyline } from '../ui/CasedPolyline';
@@ -115,7 +116,7 @@ function useFloatSkin(dark: boolean, alpha = 'EB') {
     const shade = useShade();
     const theme = useTheme();
     const page = theme.background?.val as string;
-    return dark
+    return { style: dark
         ? { backgroundColor: /^#[0-9a-f]{6}$/i.test(page) ? `${page}${alpha}` : page }
         : {
               backgroundColor: theme.surface?.val as string,
@@ -124,8 +125,8 @@ function useFloatSkin(dark: boolean, alpha = 'EB') {
               shadowRadius: 8,
               shadowOffset: { width: 0, height: 2 },
               // Not `elevation`: on a Tamagui element that is a shorthand for a full-opacity shadow (see tokens.ts).
-              elevationAndroid: 1,
-          };
+              elevation: 1,
+          } };
 }
 
 /* -- Glyphs, as the mockups draw them. ---------------------------------------- */
@@ -1039,6 +1040,7 @@ function OfferCard({
                     ) : null}
                 </YStack>
                 {tiles}
+                {(order as { type?: string }).type === 'mandaditos' ? <MandaditosOfferEarnings orderId={order.id} /> : null}
                 {footer}
             </YStack>
         );
@@ -1108,6 +1110,7 @@ function OfferCard({
             </YStack>
 
             {tiles}
+            {(order as { type?: string }).type === 'mandaditos' ? <MandaditosOfferEarnings orderId={order.id} /> : null}
             {footer}
         </YStack>
     );
@@ -1257,7 +1260,7 @@ function PinTag({ children, edge, ink }: { children: React.ReactNode; edge?: str
                 borderRadius: 13,
                 borderWidth: 1,
                 borderColor: edge ?? (theme.border?.val as string),
-                backgroundColor: skin.backgroundColor,
+                backgroundColor: skin.style.backgroundColor,
             }}
         >
             {typeof children === 'string' ? (

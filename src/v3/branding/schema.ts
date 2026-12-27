@@ -178,6 +178,7 @@ export const FeaturesSchema = z
     .object({
         /** Driver wallet earnings (ledger extension). Off shows the honest "not enabled" state. */
         earnings: z.boolean(),
+        localDelivery: z.boolean(),
     })
     .partial()
     .strict();

@@ -26,6 +26,16 @@ export interface JoinInfo {
     self_sign_up: boolean;
     documents_required: boolean;
     documents: string[];
+    mandaditos_terms?: { version: string; text: string };
+}
+
+export interface MandaditosJoinProfile {
+    date_of_birth: string;
+    vehicle_type: 'motorcycle' | 'bicycle' | '';
+    emergency_name: string;
+    emergency_phone: string;
+    terms_accepted: boolean;
+    terms_version: string;
 }
 
 function messageFrom(err: unknown, fallback: string): string {
@@ -71,11 +81,11 @@ export function useDriverJoin() {
     );
 
     const create = useCallback(
-        async (input: { joinCode: string; phone: string; code: string; name: string; email?: string }): Promise<{ ok: boolean; driver?: unknown; error?: string }> => {
+        async (input: { joinCode: string; phone: string; code: string; name: string; email?: string; profile?: MandaditosJoinProfile }): Promise<{ ok: boolean; driver?: unknown; error?: string }> => {
             setBusy('create');
             try {
                 const driver = unwrap<{ id?: string }>(
-                    await adapter.post('onboard/driver', { join_code: input.joinCode, phone: input.phone, code: input.code.trim(), name: input.name.trim(), email: input.email?.trim() || undefined })
+                    await adapter.post('onboard/driver', { ...input.profile, join_code: input.joinCode, phone: input.phone, code: input.code.trim(), name: input.name.trim(), email: input.email?.trim() || undefined })
                 );
                 if (!driver?.id) return { ok: false, error: 'Could not create your account.' };
                 return { ok: true, driver };

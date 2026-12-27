@@ -150,7 +150,7 @@ function VoiceBubble({ attachment, mine, t }: { attachment: ChatAttachment; mine
             <XStack flex={1} height={32} alignItems="center" gap={3} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {BARS.map((height, i) => {
                     const done = (i + 0.5) / BARS.length <= progress;
-                    return <YStack key={i} width={3} height={height} borderRadius={2} backgroundColor={done ? played : rest} opacity={done ? 1 : mine ? 0.45 : 0.6} />;
+                    return <YStack key={i} width={3} height={height} borderRadius={2} style={{ backgroundColor: done ? played : rest }} opacity={done ? 1 : mine ? 0.45 : 0.6} />;
                 })}
             </XStack>
             {/* A recording made in this app says its length straight away; any other file only once it has loaded, on first play. */}

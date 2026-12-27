@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 /**
  * Jobs → Route, reordered by hand (route optimisation phase 2).
  *
@@ -28,6 +29,8 @@ import { View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+// Preserve Reanimated props while bridging its ReactNode return declaration to the installed JSX compiler.
+const AnimatedView = Animated.View as ComponentType<Parameters<typeof Animated.View>[0]>;
 import { XStack, useTheme } from 'tamagui';
 import { Body } from '../../ui/Text';
 import { haptic } from '../../ui/haptics';
@@ -418,12 +421,12 @@ function DragRow({ rowKey, index, canMove, swipe, onSwipe, onRemove, keysSV, mov
 
     const row = (
         <GestureDetector gesture={pan}>
-            <Animated.View>{children}</Animated.View>
+            <AnimatedView>{children}</AnimatedView>
         </GestureDetector>
     );
 
     return (
-        <Animated.View style={style} onLayout={onLayout} testID={`route-reorder-row-${rowKey}`}>
+        <AnimatedView style={style} onLayout={onLayout} testID={`route-reorder-row-${rowKey}`}>
             {onRemove ? (
                 <ReanimatedSwipeable
                     ref={swipeable}
@@ -519,7 +522,7 @@ function DragRow({ rowKey, index, canMove, swipe, onSwipe, onRemove, keysSV, mov
             ) : (
                 row
             )}
-        </Animated.View>
+        </AnimatedView>
     );
 }
 

@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 /**
  * Optimise my route — one modal over Route's map (round 3, section BA: s249–s252).
  *
@@ -24,6 +25,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { LayoutAnimation, StyleSheet, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+// Preserve Reanimated props while bridging its ReactNode return declaration to the installed JSX compiler.
+const AnimatedView = Animated.View as ComponentType<Parameters<typeof Animated.View>[0]>;
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from '../ui/Scroll';
 import { XStack, YStack, useTheme } from 'tamagui';
@@ -844,7 +847,7 @@ export function OptimisePreviewScreen({ manifestId, choose, onDone }: OptimisePr
                     </Body>
                 </XStack>
             ) : null}
-            <Animated.View style={[styles.sheetFrame, { top: sheetTop }, sheetStyle]}>
+            <AnimatedView style={[styles.sheetFrame, { top: sheetTop }, sheetStyle]}>
             <YStack
                 flex={1}
                 borderTopLeftRadius={26}
@@ -873,7 +876,7 @@ export function OptimisePreviewScreen({ manifestId, choose, onDone }: OptimisePr
                     body
                 )}
             </YStack>
-            </Animated.View>
+            </AnimatedView>
         </YStack>
     );
 }

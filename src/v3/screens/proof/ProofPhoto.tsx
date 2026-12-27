@@ -112,7 +112,7 @@ export function ProofPhoto({ orderId, activityCode, activityLabel, subjectId, st
             setProblem(null);
             setSentCount(photos.length);
             setPhase('sending');
-            const outcome = await capture({ method: 'photo', photos }, subjectId);
+            const outcome = await capture({ method: 'photo', photos, activityCode }, subjectId);
             busy.current = false;
             if (outcome === 'failed') {
                 if (!alive.current) return;

@@ -634,12 +634,12 @@ function recordOf<T extends { id?: string }>(raw: unknown): T | undefined {
     return body?.id ? body : undefined;
 }
 
-export function useInspectionForms(vehicleId?: string | null, reloadToken = 0) {
+export function useInspectionForms(vehicleId?: string | null, reloadToken = 0, enabled = true) {
     const { adapter } = useFleetbase();
     const params = { ...(vehicleId ? { vehicle: vehicleId } : {}), limit: 30 };
     const paramsKey = JSON.stringify(params);
     // Opens on the forms as they were last read; the load below brings any change.
-    const [forms, setForms] = useCachedState<InspectionFormRecord[]>('inspection-forms', params, publishedForms);
+    const [forms, setForms] = useCachedState<InspectionFormRecord[]>(enabled ? 'inspection-forms' : undefined, params, publishedForms);
     const [state, setState] = useState<InspectionLoadState>('idle');
     const [error, setError] = useState<ApiError | null>(null);
     const inFlight = useRef(false);
@@ -648,7 +648,7 @@ export function useInspectionForms(vehicleId?: string | null, reloadToken = 0) {
 
     const load = useCallback(
         async (mode: 'loading' | 'refreshing' = 'loading') => {
-            if (inFlight.current) return;
+            if (!enabled || inFlight.current) return;
             inFlight.current = true;
             setState(mode);
             setError(null);
@@ -664,7 +664,7 @@ export function useInspectionForms(vehicleId?: string | null, reloadToken = 0) {
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [adapter, paramsKey, reloadToken]
+        [adapter, paramsKey, reloadToken, enabled]
     );
 
     useEffect(() => {

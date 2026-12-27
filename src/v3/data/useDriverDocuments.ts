@@ -95,6 +95,15 @@ export function useDriverDocuments(driverId?: string | null, reloadToken?: unkno
         if (payload.summary) setSummary(payload.summary);
     }, []);
 
+    const privatePreview = useCallback(async (url: string): Promise<string | null> => {
+        const path = new URL(url, adapter.host).pathname;
+        if (!/^\/v1\/mandaditos\/driver-documents\/[a-f0-9-]{36}\.png$/.test(path)) return null;
+        const raw = await adapter.get(path.replace(/^\/v1\//, ''), { base64: true });
+        const preview = ((raw as { data?: unknown })?.data ?? raw) as { uri?: string };
+        if (!preview.uri?.startsWith('data:image/png;base64,')) throw new Error('No se pudo abrir el documento.');
+        return preview.uri;
+    }, [adapter]);
+
     const reload = useCallback(async () => {
         if (!driverId) return;
         setIsLoading(true);
@@ -152,7 +161,7 @@ export function useDriverDocuments(driverId?: string | null, reloadToken?: unkno
         [adapter, apply, driverId]
     );
 
-    return { documents, summary, isLoading, error, sending, reload, send };
+    return { documents, summary, isLoading, error, sending, reload, send, privatePreview };
 }
 
 export default useDriverDocuments;

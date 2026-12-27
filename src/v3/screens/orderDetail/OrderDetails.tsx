@@ -29,6 +29,7 @@
  */
 import { useNavigatorSettings } from '../../data/useNavigatorSettings';
 import { useEffect, useState } from 'react';
+import { PrivateProofImage, privateProofId } from '../../ui/PrivateProofImage';
 import { Image, Keyboard, Modal, Platform, ScrollView, Share, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner, XStack, YStack, useTheme } from 'tamagui';
@@ -428,7 +429,7 @@ export function Files({ order, t, openUrl }: { order: OrderRecord; t: T; openUrl
                                 justifyContent="space-between"
                                 gap={12}
                                 minHeight={48}
-                                onPress={url ? () => void openUrl(url).catch(() => undefined) : undefined}
+                                onPress={url && !privateProofId(url) ? () => void openUrl(url).catch(() => undefined) : undefined}
                                 pressStyle={url ? { opacity: 0.7 } : undefined}
                                 accessibilityRole={url ? 'button' : undefined}
                                 accessibilityLabel={t('orderDetail.details.fileOpen', { name })}
@@ -499,7 +500,7 @@ export function CapturedProofs({ orderId, reloadToken, t, openUrl }: { orderId: 
                                 {url ? (
                                     // On white whatever the theme: a signature is dark ink with nothing behind it.
                                     <YStack width={64} height={48} borderRadius={10} flexShrink={0} overflow="hidden" backgroundColor="#FFFFFF" borderWidth={1} borderColor="$border">
-                                        <Image source={{ uri: url }} resizeMode={kind === 'signature' ? 'contain' : 'cover'} style={{ width: '100%', height: '100%' }} />
+                                        {privateProofId(url) ? <PrivateProofImage url={url} resizeMode="cover" /> : <Image source={{ uri: url }} resizeMode={kind === 'signature' ? 'contain' : 'cover'} style={{ width: '100%', height: '100%' }} />}
                                     </YStack>
                                 ) : (
                                     <YStack width={64} height={48} borderRadius={10} flexShrink={0} alignItems="center" justifyContent="center" backgroundColor="$surfaceRaised">

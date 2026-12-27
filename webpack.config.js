@@ -13,6 +13,9 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 const root = (...segments) => path.resolve(__dirname, ...segments);
 const shim = (name) => root('web', name);
+const webAppName = process.env.APP_NAME || 'Mandaditos Huejuquilla';
+const brandIcon = root('brand', 'logo.png');
+const installIcon = fs.existsSync(brandIcon) ? brandIcon : root('assets', 'app-icon.png');
 
 /**
  * A browser bundle is public, so only values listed here reach it. FLEETBASE_KEY
@@ -110,6 +113,7 @@ module.exports = (env = {}, argv = {}) => {
                 '@gorhom/bottom-sheet': shim('bottom-sheet.jsx'),
                 '@react-native-community/blur': shim('blur.jsx'),
                 '@react-native-documents/picker': shim('document-picker.js'),
+                'react-native-image-picker': shim('image-picker.ts'),
                 'react-native-background-fetch': shim('background-fetch.js'),
                 'react-native-background-geolocation': shim('background-geolocation.js'),
                 'react-native-config': shim('config.js'),
@@ -122,4 +126,56 @@ module.exports = (env = {}, argv = {}) => {
                 'react-native-permissions': shim('permissions.js'),
                 'react-native-signature-canvas': shim('signature-canvas.jsx'),
             },
-        },;
+        },
+        plugins: [
+            new webpack.ProvidePlugin({ process: 'process/browser.js', __ariaState: [shim('aria.js'), 'ariaState'], __ariaValue: [shim('aria.js'), 'ariaValue'] }),
+            new webpack.DefinePlugin({
+                __DEV__: JSON.stringify(!production),
+                __WEB_CONFIG__: JSON.stringify(publicConfig()),
+                __APP_VERSION__: JSON.stringify(require('./package.json').version),
+                // The hosted preview (src/v3/preview/hosted.web.ts): AppHelm's brand preview and store
+                // screenshots. On sample data, with no server; every other build leaves it out.
+                __NAVIGATOR_PREVIEW__: JSON.stringify(process.env.NAVIGATOR_PREVIEW === 'true'),
+                'process.env.TAMAGUI_TARGET': JSON.stringify('web'),
+            }),
+            new HtmlWebpackPlugin({
+                template: root('web', 'index.html'),
+                title: webAppName,
+                favicon: fs.existsSync(root('brand', 'logo.png')) ? root('brand', 'logo.png') : root('assets', 'icon.png'),
+            }),
+            {
+                apply(compiler) {
+                    compiler.hooks.thisCompilation.tap('NavigatorWebManifest', (compilation) => {
+                        compilation.hooks.processAssets.tap('NavigatorWebManifest', () => {
+                            const icon = fs.readFileSync(installIcon);
+                            const size = `${icon.readUInt32BE(16)}x${icon.readUInt32BE(20)}`;
+                            compilation.emitAsset('app-icon.png', new webpack.sources.RawSource(icon));
+                            compilation.emitAsset('app.webmanifest', new webpack.sources.RawSource(JSON.stringify({
+                                name: webAppName,
+                                short_name: 'Mandaditos',
+                                start_url: '/',
+                                scope: '/',
+                                display: 'standalone',
+                                icons: [{ src: '/app-icon.png', sizes: size, type: 'image/png' }],
+                            })));
+                        });
+                    });
+                },
+            },
+        ],
+        devServer: {
+            port: Number(process.env.WEB_PORT) || 8080,
+            historyApiFallback: true,
+            hot: true,
+            client: { overlay: { warnings: false, runtimeErrors: true } },
+        },
+        ignoreWarnings: [
+            // React 19 removed these from react-dom. react-native-web only calls them from its legacy
+            // `render` API, which index.web.tsx doesn't use, and findNodeHandle falls back without one.
+            { module: /react-native-web[\\/]dist[\\/]exports[\\/](findNodeHandle|render|unmountComponentAtNode)/ },
+            // A re-exported TypeScript type, erased by Babel.
+            { module: /@backpackapp-io[\\/]react-native-toast/, message: /ToastAnimationType/ },
+        ],
+        stats: 'errors-warnings',
+    };
+};

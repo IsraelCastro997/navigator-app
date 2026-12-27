@@ -32,7 +32,7 @@
  * keeps the progress and the app says so rather than failing.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Linking, Platform, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import Svg, { Path } from 'react-native-svg';
 import { YStack, XStack, useTheme } from 'tamagui';
@@ -97,6 +97,7 @@ import { useCollectedMark } from '../data/money';
 import { useFleetbase, isQueuedAck } from '../api';
 import { useSettings, useResolvedScheme } from '../settings';
 import { useDeviceLocation } from '../shell';
+import { MandaditosDelivery } from './MandaditosDelivery';
 import { OrderMap, type OrderMapStop } from '../ui/OrderMap';
 import { markerKindOf } from '../ui/RouteMap';
 import { colorForId } from '../ui/routeColors';
@@ -108,6 +109,8 @@ import { BringChecklist, CashSection, ChangeBanner, ContactSection, DropoffConta
 import { SlideToConfirm } from './orderDetail/SlideToConfirm';
 import { CapturedProofs, ActivitySection, ActivitySheet, Comments, Facilitator, Files, OrderReference, orderCodesOf, type ActivityStep } from './orderDetail/OrderDetails';
 import { MapButton, NowCard, ProofSection, QrSheet, ReportIssueButton, SectionPills, SheetHeader, TripSection, type NowNote, type ProofRow, type TripExtra } from './orderDetail/OrderSheetParts';
+import { MandaditosRate } from './orderDetail/MandaditosRate';
+import { MandaditosCashPanel } from './MandaditosFinance';
 import { ItemPagerModal } from './item/ItemPagerModal';
 import { Card, GUTTER, Section } from './jobs/parts';
 import { HomeIcon, NoteCard } from './home/parts';
@@ -772,7 +775,7 @@ export function OrderDetailScreen({
         // A delivery's scheduled time is with its dates; only a job's slot is said here.
         isBooking && schedule?.start ? { key: 'slot', label: t('orderDetail.booking.slot'), text: scheduleLabel(schedule), testID: 'order-schedule' } : undefined,
         looseInstructions && dropoffIndex < 0 ? { key: 'instructions', label: t('orderDetail.instructions'), text: looseInstructions, testID: 'order-instructions' } : undefined,
-    ].filter((extra): extra is TripExtra => !!extra);
+    ].filter((extra): extra is NonNullable<typeof extra> => extra !== undefined);
 
     /*
      * What the order will still ask for, from its own steps. On a flow whose
@@ -1175,10 +1178,12 @@ export function OrderDetailScreen({
                     overScrollMode="never"
                     keyboardShouldPersistTaps="handled"
                     onScroll={onSheetScroll}
-                    scrollEventThrottle={16}
                     contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: footerSpace + space[4], gap: SHEET_GAP }}
                     testID="order-sheet"
                 >
+                    {(order as { type?: string }).type === 'mandaditos' ? <MandaditosRate orderId={order.id} editable={['started', 'at_store', 'shopping'].includes(String(order.status))} /> : null}
+                    {(order as { type?: string }).type === 'mandaditos' ? <MandaditosDelivery orderId={order.id} status={String(order.status)} onSupport={openChat} /> : null}
+                    {(order as { type?: string }).type === 'mandaditos' && ['shopping', 'purchased', 'enroute'].includes(String(order.status)) ? <MandaditosCashPanel orderId={order.id} /> : null}
                     <View onLayout={placeSection('now')} style={{ gap: SHEET_GAP }}>
                         {change ? <ChangeBanner change={change} t={t} onDismiss={() => dismissOrderChange(order.id)} onReopenNavigation={reopenNavigation} /> : null}
                         {finished && !primary ? (
@@ -1271,7 +1276,7 @@ export function OrderDetailScreen({
                             <ContactSection
                                 contact={contact}
                                 t={t}
-                                onCall={contact?.phone ? () => void openUrl(`tel:${contact.phone.replace(/\s+/g, '')}`).catch(() => undefined) : undefined}
+                                onCall={contact?.phone ? () => void openUrl(`tel:${contact.phone?.replace(/\s+/g, '')}`).catch(() => undefined) : undefined}
                                 onMessageCustomer={messageCustomer}
                                 onEmail={contact?.email ? () => void openUrl(`mailto:${contact.email}`).catch(() => undefined) : undefined}
                                 unread={threads.customer && onOpenChannel ? unreadCustomer : undefined}
@@ -1325,6 +1330,7 @@ export function OrderDetailScreen({
                     right={0}
                     bottom={0}
                     paddingHorizontal={GUTTER}
+                    zIndex={Platform.OS === 'web' ? 1001 : undefined}
                     paddingTop={12}
                     paddingBottom={Math.max(insets.bottom, 12)}
                     gap={8}

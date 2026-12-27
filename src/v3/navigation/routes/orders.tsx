@@ -1,5 +1,6 @@
 /** Jobs tab (route name `Orders`): the jobs home, the order screen and what an order links to. */
 import OrdersScreen from '../../screens/OrdersScreen';
+import { useBranding } from '../../branding';
 import OrderDetailScreen from '../../screens/OrderDetailScreen';
 import EditPayloadItemScreen from '../../screens/EditPayloadItemScreen';
 import ItemDetailScreen from '../../screens/ItemDetailScreen';
@@ -19,11 +20,13 @@ import { useCanCreateOrders } from './newOrder';
 
 export function OrdersHome({ navigation, route }: { navigation: Nav; route?: { params?: { mode?: 'orders' | 'route' | 'map' | 'schedule' } } }) {
     const driverId = useDriverId();
+    const { localDelivery } = useBranding().features;
     // Focus is a refetch: back from a waypoint or an order, the route may have moved on.
     const reloadToken = useFocusCount();
     const canCreateOrders = useCanCreateOrders();
     return (
         <OrdersScreen
+            localDelivery={localDelivery}
             driverId={driverId}
             reloadToken={reloadToken}
             // Another tab may ask for a view: navigate('Orders', { screen: 'OrdersHome', params: { mode: 'route' } }).

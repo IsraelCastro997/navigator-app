@@ -97,6 +97,13 @@ const testIDs = (t: ReactTestRenderer.ReactTestRenderer) => {
 };
 
 describe('TodayScreen', () => {
+    it('keeps the Mandaditos startup focused on orders', async () => {
+        const tree = await mount(<TodayScreen driverId="driver_1" localDelivery />);
+        const paths = fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname);
+        expect(paths.some((path) => path.endsWith('/orders'))).toBe(true);
+        expect(paths.filter((path) => /\/(manifests|day-summary|cash|inspection-forms|hours)(\/|$)/.test(path))).toEqual([]);
+        ReactTestRenderer.act(() => tree.unmount());
+    });
     it.each(SCHEMES)('renders in the %s scheme', async (scheme) => {
         const t = await mount(<TodayScreen driverId="driver_1" />, scheme);
         expect(t.toJSON()).toBeTruthy();

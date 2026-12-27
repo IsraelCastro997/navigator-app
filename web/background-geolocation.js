@@ -38,18 +38,19 @@ const distanceFilter = () => config.geolocation?.distanceFilter ?? config.distan
 function post(location) {
     const { url, headers } = httpConfig();
     if (!url) return;
-    const { latitude, longitude, heading, speed, altitude } = location.coords;
+    const { latitude, longitude, heading, speed, altitude, accuracy } = location.coords;
     fetch(url, {
         method: 'POST',
         headers: { Authorization: headers?.Authorization, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ latitude, longitude, heading, speed, altitude, timestamp: location.timestamp, activity: location.activity.type, is_moving: location.is_moving, battery: location.battery }),
+        body: JSON.stringify({ latitude, longitude, heading, speed, altitude, accuracy, timestamp: location.timestamp, activity: location.activity.type, is_moving: location.is_moving, battery: location.battery }),
     }).catch((error) => console.warn('[geolocation] Could not send the location:', error));
 }
 
 function handleFix(position) {
     const location = toLocation(position);
     locationListeners.forEach(({ success }) => success?.(location));
-    if (lastSent && metresBetween(lastSent.coords, location.coords) < distanceFilter()) return;
+    if (lastSent && metresBetween(lastSent.coords, location.coords) < distanceFilter()
+        && Date.parse(location.timestamp) - Date.parse(lastSent.timestamp) < 10000) return;
     lastSent = location;
     post(location);
 }

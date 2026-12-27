@@ -87,10 +87,11 @@ describe('useProofCapture', () => {
 
     it('posts photos as an array, which is what the endpoint validates', async () => {
         await withHook(async (api) => {
-            await api.capture({ method: 'photo', photos: ['data:image/jpeg;base64,AAA=', 'BBB='] });
+            await api.capture({ method: 'photo', photos: ['data:image/jpeg;base64,AAA=', 'BBB='], activityCode: 'purchased' });
         });
         const body = bodyOf(callsTo('capture-photo')[0]);
         expect(body.photos).toEqual(['AAA=', 'BBB=']);
+        expect(body.data).toEqual({ activity_code: 'purchased' });
     });
 
     it('sends one request per scanned code, since capture-qr takes a single code', async () => {

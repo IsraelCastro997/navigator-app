@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useFleetbase } from '../api';
+import { cacheScope } from './responseCache';
 
 export interface NavigatorSettings {
     /** Whether drivers see what an order is charged at (its service rate). */
@@ -87,10 +88,12 @@ export const DEFAULT_NAVIGATOR_SETTINGS: NavigatorSettings = { showServiceRate: 
 const FRESH_MS = 30_000;
 
 let cached: { key: string; settings: NavigatorSettings; at: number } | null = null;
+const pendingSettings = new WeakMap<object, { key: string; response: Promise<unknown> }>();
 
 export function useNavigatorSettings(organizationId?: string): NavigatorSettings {
     const { adapter } = useFleetbase();
-    const key = organizationId ?? 'current';
+    const scope = cacheScope();
+    const key = `${scope || adapter.host}|${organizationId ?? 'current'}`;
     const [settings, setSettings] = useState<NavigatorSettings>(cached?.key === key ? cached.settings : DEFAULT_NAVIGATOR_SETTINGS);
 
     useEffect(() => {
@@ -100,8 +103,10 @@ export function useNavigatorSettings(organizationId?: string): NavigatorSettings
             if (Date.now() - cached.at < FRESH_MS) return;
         }
         let live = true;
-        adapter
-            .get('navigator/settings')
+        const existing = pendingSettings.get(adapter);
+        const response = existing?.key === key ? existing.response : adapter.get('navigator/settings');
+        if (existing?.key !== key) pendingSettings.set(adapter, { key, response });
+        response
             .then((raw) => {
                 const body = ((raw as { data?: unknown })?.data ?? raw) as { show_service_rate?: unknown; distance_unit?: unknown; allow_driver_dispatch?: unknown; allow_driver_close_issues?: unknown; allow_driver_reopen_issues?: unknown; failed_delivery?: Record<string, unknown> };
                 const next: NavigatorSettings = {
@@ -132,16 +137,19 @@ export function useNavigatorSettings(organizationId?: string): NavigatorSettings
                     allowDriverCreateOrders: (body as Record<string, unknown>)?.allow_driver_create_orders === true,
                     driverCreateOrders: driverCreateOrdersOf((body as Record<string, unknown>)?.driver_create_orders),
                 };
-                cached = { key, settings: next, at: Date.now() };
+                if (cacheScope() === scope) cached = { key, settings: next, at: Date.now() };
                 if (live) setSettings(next);
             })
             .catch(() => {
                 // Older server, or offline: keep the defaults.
+            })
+            .finally(() => {
+                if (pendingSettings.get(adapter)?.response === response) pendingSettings.delete(adapter);
             });
         return () => {
             live = false;
         };
-    }, [adapter, key]);
+    }, [adapter, key, scope]);
 
     return settings;
 }

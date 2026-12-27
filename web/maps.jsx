@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { useColorScheme, View } from 'react-native';
 import L from 'leaflet';
 import Config from './config';
+import { useBranding } from '../src/v3/branding/build-branding';
 
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const LIGHT_TILES = Config.MAP_TILES_LIGHT || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -88,7 +89,7 @@ const MapView = forwardRef(function MapView({ style, testID, initialRegion, user
     // A screen asks for a fit from its first effect, before the map exists or has a size.
     const pendingFit = useRef(null);
     const systemScheme = useColorScheme();
-    const scheme = userInterfaceStyle ?? systemScheme ?? 'light';
+    const scheme = useBranding().features.localDelivery ? 'light' : (userInterfaceStyle ?? systemScheme ?? 'light');
 
     useEffect(() => {
         const instance = L.map(containerRef.current, { zoomControl: false, attributionControl: true });

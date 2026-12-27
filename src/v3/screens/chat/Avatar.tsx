@@ -32,7 +32,7 @@ export function Avatar({ name, seed, group = false, size = 40 }: { name?: string
             width={size}
             height={size}
             borderRadius={group ? Math.round(size / 3) : size / 2}
-            backgroundColor={toneOf(seed ?? name ?? '?')}
+            style={{ backgroundColor: toneOf(seed ?? name ?? '?') }}
             alignItems="center"
             justifyContent="center"
             flexShrink={0}

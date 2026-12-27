@@ -31,6 +31,15 @@ export const linking: LinkingOptions<Record<string, undefined>> = {
     prefixes: [],
     getPathFromState: (state, options) => getPathFromState(withUrlParams(state as LooseState) as never, options),
     getStateFromPath: (path, options) => {
+        const [pathname, search = ''] = path.replace(/^\//, '').split('?');
+        const [tabName, screenName, ...rest] = pathname.split('/');
+        const tabHome = TAB_HOMES[tabName];
+        if (tabHome && screenName && rest.length === 0) {
+            const screen = decodeURIComponent(screenName);
+            const params = Object.fromEntries(new URLSearchParams(search).entries());
+            const routes = screen === tabHome ? [{ name: tabHome, params }] : [{ name: tabHome }, { name: screen, params }];
+            return { routes: [{ name: tabName, state: { index: routes.length - 1, routes } }] } as never;
+        }
         const state = getStateFromPath(path, options) as LooseState | undefined;
         // A reloaded screen keeps its tab's home beneath it, so its back control still goes somewhere.
         for (const tab of state?.routes ?? []) {

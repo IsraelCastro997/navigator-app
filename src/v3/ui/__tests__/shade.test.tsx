@@ -25,7 +25,6 @@ function resolved(node: React.ReactElement): Record<string, unknown> {
     });
     // @ts-expect-error assigned inside act
     const style = tree.root.findAll((n) => n.props?.testID === 'probe').pop()?.props?.style;
-    // @ts-expect-error assigned inside act
     ReactTestRenderer.act(() => tree.unmount());
     return (Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style) ?? {};
 }

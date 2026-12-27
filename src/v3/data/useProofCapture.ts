@@ -29,7 +29,7 @@ export type ProofMethod = 'scan' | 'photo' | 'signature';
 export type ProofPayload =
     | { method: 'scan'; codes: string[] }
     /** Base64, no data: prefix — the endpoint decodes it strictly. */
-    | { method: 'photo'; photos: string[] }
+    | { method: 'photo'; photos: string[]; activityCode?: string }
     | { method: 'signature'; signature: string; remarks?: string };
 
 export type ProofOutcome = 'sent' | 'queued' | 'failed';
@@ -101,7 +101,10 @@ function pathFor(orderId: string, method: ProofMethod, subjectId?: string): stri
 
 function bodyFor(proof: ProofPayload): Record<string, unknown> {
     if (proof.method === 'photo') {
-        return { photos: proof.photos.map(toBareBase64) };
+        return {
+            photos: proof.photos.map(toBareBase64),
+            ...(proof.activityCode ? { data: { activity_code: proof.activityCode } } : {}),
+        };
     }
     if (proof.method === 'signature') {
         return { signature: toBareBase64(proof.signature), remarks: proof.remarks ?? 'Captured in Navigator' };

@@ -42,7 +42,7 @@ export const LOCALES: readonly LocaleInfo[] = [
     { tag: 'ar-XB', name: '[Pseudo RTL]', rtl: true, pseudo: true },
 ];
 
-export const DEFAULT_LOCALE = 'en';
+export const DEFAULT_LOCALE = 'es';
 
 /** `'system'` follows the device; anything else is a tag from LOCALES. */
 export type LanguagePreference = 'system' | string;
@@ -90,7 +90,10 @@ export function bestLocaleFor(deviceTags: readonly string[]): string {
  * English silently.
  */
 export function resolveLocale(preference: LanguagePreference | undefined, deviceTags: readonly string[]): string {
-    if (!preference || preference === 'system') return bestLocaleFor(deviceTags);
+    if (!preference || preference === 'system') {
+        const matched = bestLocaleFor(deviceTags);
+        return matched === 'en' ? DEFAULT_LOCALE : matched;
+    }
     if (localeInfo(preference)) return preference;
     return bestLocaleFor([preference]);
 }

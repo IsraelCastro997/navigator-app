@@ -80,6 +80,7 @@ const MANIFEST_RANK: Record<string, number> = { in_progress: 0, active: 1, draft
 const NO_STOPS: ManifestStopRecord[] = [];
 
 export function OrdersScreen({
+    localDelivery = false,
     driverId,
     reloadToken = 0,
     initialMode,
@@ -90,6 +91,7 @@ export function OrdersScreen({
     onOptimise,
     onNewOrder,
 }: {
+    localDelivery?: boolean;
     driverId?: string;
     /** Bumped on screen focus: the orders and the manifest are asked again. */
     reloadToken?: number;
@@ -120,7 +122,7 @@ export function OrdersScreen({
     const all = useAllOrders();
     const notices = useOrderNotices();
 
-    const manifestList = useManifests(driverId, reloadToken);
+    const manifestList = useManifests(localDelivery ? undefined : driverId, reloadToken);
     const todays = useMemo(
         () => [...groupManifests(manifestList.manifests).today].filter((m) => String(m.status) in MANIFEST_RANK).sort((a, b) => MANIFEST_RANK[String(a.status)] - MANIFEST_RANK[String(b.status)])[0],
         [manifestList.manifests]
@@ -161,7 +163,8 @@ export function OrdersScreen({
     const offersQuery = useOffers(onDuty ? driverId : undefined);
     const offers = useMemo(() => (offersQuery.offers ?? []).filter((order) => secondsLeft(order) !== 0), [offersQuery.offers]);
 
-    const active = useMemo(() => inWorkingOrder(all.filter((o) => segmentOf(o) === 'active')), [all]);
+    const active = useMemo(() => inWorkingOrder(all.filter((o) => segmentOf(o) === 'active' &&
+        (!localDelivery || (o as { type?: string }).type === 'mandaditos'))), [all, localDelivery]);
 
     const waypoints = useMemo<JobWaypoint[]>(
         // `all` is a dependency on purpose: a role is matched against the stored order, which may load later.

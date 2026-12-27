@@ -6,6 +6,7 @@
  */
 import NavigationHandoffScreen from '../../screens/NavigationHandoffScreen';
 import TodayScreen from '../../screens/TodayScreen';
+import { useBranding } from '../../branding';
 import type { Destination } from '../../navigate/handoff';
 import { useNavigationHandoffSheet } from '../../navigate/useNavigationHandoffSheet';
 import { useDriverId, useFocusCount, useHandoffDestination, useLeaveWhenRemoved, type Nav } from '../session';
@@ -19,12 +20,14 @@ import { openNewOrder, useCanCreateOrders } from './newOrder';
 export function TodayHome({ navigation }: { navigation: Nav }) {
     const driverId = useDriverId();
     const reloadToken = useFocusCount();
+    const { localDelivery } = useBranding().features;
     // Navigate opens the choice of app over Home, not on a screen of its own.
     const handoff = useNavigationHandoffSheet();
     const canCreateOrders = useCanCreateOrders();
     return (
         <>
         <TodayScreen
+            localDelivery={localDelivery}
             driverId={driverId}
             reloadToken={reloadToken}
             onOpenOrder={(orderId) => navigation.navigate('Orders', { screen: 'OrderDetail', params: { orderId }, initial: false })}
@@ -32,12 +35,12 @@ export function TodayHome({ navigation }: { navigation: Nav }) {
             onNavigate={(destination, orderId) => handoff.open(destination, orderId)}
             onOpenOffers={() => navigation.navigate('Orders', { screen: 'Offers', initial: false })}
             onOpenSyncQueue={() => navigation.navigate('Account', { screen: 'SyncQueue', initial: false })}
-            onOpenInspection={(vehicleId, vehicleName) => navigation.navigate('Account', { screen: 'Inspection', params: { vehicleId, vehicleName }, initial: false })}
-            onOpenVehicle={() => navigation.navigate('Account', { screen: 'MyVehicle', initial: false })}
+            onOpenInspection={localDelivery ? undefined : (vehicleId, vehicleName) => navigation.navigate('Account', { screen: 'Inspection', params: { vehicleId, vehicleName }, initial: false })}
+            onOpenVehicle={localDelivery ? undefined : () => navigation.navigate('Account', { screen: 'MyVehicle', initial: false })}
             onOpenChat={() => navigation.navigate('Inbox')}
             onReportIssue={() => navigation.navigate('Account', { screen: 'IssueCreate', params: {}, initial: false })}
-            onLogFuel={() => navigation.navigate('Account', { screen: 'FuelScan', params: {}, initial: false })}
-            onOpenCash={() => navigation.navigate('Account', { screen: 'CashHandIn', params: {}, initial: false })}
+            onLogFuel={localDelivery ? undefined : () => navigation.navigate('Account', { screen: 'FuelScan', params: {}, initial: false })}
+            onOpenCash={localDelivery ? undefined : () => navigation.navigate('Account', { screen: 'CashHandIn', params: {}, initial: false })}
             onOpenNotifications={() => navigation.navigate('Notifications')}
             // The New order tile (s226 C): the form in Jobs, Jobs underneath.
             onNewOrder={canCreateOrders ? () => openNewOrder(navigation, { from: 'home' }) : undefined}

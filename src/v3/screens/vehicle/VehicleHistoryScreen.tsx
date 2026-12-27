@@ -188,7 +188,7 @@ export function VehicleHistoryScreen({
 
     const renderItem = ({ item }: { item: Row }) => {
         // The line the entries hang on, drawn a row at a time so it scrolls with them.
-        const rail = <YStack position="absolute" left={15} top={0} bottom={0} width={2} backgroundColor={line} />;
+        const rail = <YStack position="absolute" left={15} top={0} bottom={0} width={2} style={{ backgroundColor: line }} />;
         if (item.type === 'day') {
             return (
                 <YStack>

@@ -105,6 +105,9 @@ const NEVER_QUEUE = [
      * later it lands as an orphan nothing references.
      */
     /files\/base64\b/,
+    // Financial submissions are acknowledged only after the server persists them.
+    /(^|\/)mandaditos\/finance(?:\/|$)/,
+    /(^|\/)mandaditos\/orders\/[^/]+\/rates\b/,
     // Opening an order's chat with dispatch answers with the channel to show now; later it is no use.
     /orders\/[^/]+\/chat-channel\b/,
     // Deleting the account happens now, with the driver watching, or not at all.
@@ -293,7 +296,8 @@ export class NavigatorAdapter extends BrowserAdapter {
          * than a failure, because a failure can be queued and retried.
          */
         const isUpload = (req.body?.length ?? 0) > UPLOAD_BODY_CHARS;
-        const timer = setTimeout(() => abort.abort(), isUpload ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
+        const finance = /\/v1\/mandaditos\/finance(?:\/|\?|$)/.test(req.url);
+        const timer = setTimeout(() => abort.abort(), isUpload || finance ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
         try {
             response = await fetch(req.url, {
                 method: req.method,

@@ -42,6 +42,7 @@ import { useTopInset } from '../navigation/useTopInset';
 import { ACTION_RADIUS, BigButton } from '../onboarding/AuthScaffold';
 import { Button } from '../ui/Button';
 import { Avatar, Card, Chevron, Icon, MenuRow, Plate, SectionLabel, SmallButton, type IconName } from './me/parts';
+import { MandaditosFinancePanel } from './MandaditosFinance';
 import { isOpenIssue } from './me/issueTaxonomy';
 import { useNotificationsUnread } from '../data/notifications';
 import { useMoneyMenu } from '../data/money';
@@ -128,7 +129,7 @@ export function AccountScreen({
     onNavigate?: (route: string) => void;
     onSignOut?: () => void;
     /** Organisation switches; a gated row appears only when its switch is on. */
-    features?: { earnings?: boolean };
+    features?: { earnings?: boolean; localDelivery?: boolean };
     /** The native build's version, shown under sign out. */
     appVersion?: string;
     /** The server this build talks to. */
@@ -169,7 +170,7 @@ export function AccountScreen({
     // What the organisation asks for and where the driver's copies stand. Empty when it asks for nothing.
     const { summary: documents } = useDriverDocuments(driverId, reloadToken);
     // Cash to hand in, hand-in receipts, and this week's pay when the organisation shows it.
-    const moneyMenu = useMoneyMenu(driverId, reloadToken, Boolean(features?.earnings));
+    const moneyMenu = useMoneyMenu(features?.localDelivery ? undefined : driverId, reloadToken, Boolean(features?.earnings));
 
     if (isLoading) {
         return (
@@ -382,6 +383,7 @@ export function AccountScreen({
                 </>
             )}
 
+            <MandaditosFinancePanel />
             <Card flush testID="account-links">
                 {rows.map((link, i) => {
                     const { value, tone } = valueFor(link.route);

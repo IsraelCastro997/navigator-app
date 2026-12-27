@@ -105,6 +105,7 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 type Destination = { latitude: number; longitude: number; label?: string };
 
 export interface TodayScreenProps {
+    localDelivery?: boolean;
     driverId?: string;
     reloadToken?: number;
     onOpenOrder?: (orderId: string) => void;
@@ -192,6 +193,7 @@ function HeroText({ eyebrow, eyebrowTone = 'brand', title, lines = [], mono, tit
 }
 
 export function TodayScreen({
+    localDelivery = false,
     driverId,
     reloadToken = 0,
     onOpenOrder,
@@ -249,7 +251,7 @@ export function TodayScreen({
     const dayOrders = useOrdersOnDay();
     const notices = useOrderNotices();
 
-    const manifestsQuery = useManifests(driverId, reloadToken);
+    const manifestsQuery = useManifests(localDelivery ? undefined : driverId, reloadToken);
     const todayManifestId = useMemo(() => pickTodayManifest(manifestsQuery.manifests)?.id, [manifestsQuery.manifests]);
     // The list row has no waypoints; the detail read does.
     const manifestQuery = useManifest(todayManifestId, reloadToken);
@@ -260,7 +262,8 @@ export function TodayScreen({
 
     // Re-asked when the server says something moved (a new drop-off changes the next waypoint).
     const revision = useLiveRefresh();
-    const trackerQuery = useTracker(onDuty ? next?.orderId : undefined, reloadToken + revision);
+    const trackOrder = onDuty && (!localDelivery || activeOrders.some((order) => order.id === next?.orderId));
+    const trackerQuery = useTracker(trackOrder ? next?.orderId : undefined, reloadToken + revision);
     // The hook keeps its last answer while the next one loads, so it may still be about another place.
     const tracker = trackerIsFor(trackerQuery.tracker, next) ? trackerQuery.tracker : null;
 
@@ -269,7 +272,8 @@ export function TodayScreen({
     const offersQuery = useOpenOffers(onDuty ? driverId : undefined);
     const offers = offersQuery.offers ?? [];
 
-    const driverQuery = useDriver(driverId, null, reloadToken);
+    const fleetDriverId = localDelivery ? undefined : driverId;
+    const driverQuery = useDriver(fleetDriverId, null, reloadToken);
     const vehicle = vehicleOf(driverQuery.driver);
     const vehicleName = vehicleDescription(vehicle) ?? vehicle?.name ?? undefined;
     const vehiclePlate = vehicle?.plate_number ?? undefined;
@@ -282,9 +286,9 @@ export function TodayScreen({
      * distance are still its to give.
      */
     const [summaryPulls, setSummaryPulls] = useState(0);
-    const { summary, fetchedAt: summaryAt } = useDaySummary(driverId, `${reloadToken}:${duty}:${isChanging}:${summaryPulls}`, dayKey());
+    const { summary, fetchedAt: summaryAt } = useDaySummary(fleetDriverId, `${reloadToken}:${duty}:${isChanging}:${summaryPulls}`, dayKey());
     // Cash on delivery still to hand in at the depot (data/money): the end of day's cash row.
-    const heldCash = useDriverCash(driverId, reloadToken);
+    const heldCash = useDriverCash(fleetDriverId, reloadToken);
     // An answer about another day (the phone crossed midnight, or the server cut the day elsewhere) is not today's.
     const todaySummary = summary && summary.date === dayKey() ? summary : null;
     const serverCounts = todaySummary && queuedCount === 0 ? todaySummary : null;
@@ -297,7 +301,7 @@ export function TodayScreen({
      * apply reading the history; it stays quiet until the history has loaded,
      * so the card never flashes up and away.
      */
-    const forms = useInspectionForms(vehicle?.id, reloadToken);
+    const forms = useInspectionForms(vehicle?.id, reloadToken, !localDelivery);
     const history = useInspectionHistory({ vehicle: vehicle?.id }, reloadToken);
     // A paper of the vehicle past its end date shows before the shift (Vehicle states board G); failing that, a needed paper not on file.
     const papers = useVehiclePapers(vehicle?.id, reloadToken);
@@ -327,7 +331,7 @@ export function TodayScreen({
 
     const allOrders = useAllOrders();
     const ordersById = useMemo(() => new Map(allOrders.map((order) => [order.id, order])), [allOrders]);
-    const week = useWeekSummary(driverId, `${reloadToken}:${summaryPulls}`, !!driverId);
+    const week = useWeekSummary(fleetDriverId, `${reloadToken}:${summaryPulls}`, !!fleetDriverId);
     const { comingUp, lastJob } = useMemo(() => {
         const today = dayKey();
         const mine = allOrders.filter((order) => !order.adhoc || !!order.driver_assigned);
@@ -679,7 +683,7 @@ export function TodayScreen({
         const drivenM = todaySummary?.distance_driven_m;
         const onlineSeconds = secondsOnDuty(todaySummary, summaryAt);
         // What the driver still holds, once the server has said (handed-in cash drops out); before that, what the day's orders asked for.
-        const cashRows: { currency?: string | null; amount: number; orders: number }[] = heldCash.ready ? heldCash.held : (serverCounts?.cash_on_delivery_due ?? day.cash);
+        const cashRows: { currency?: string | null; amount: number; orders: number }[] = localDelivery ? [] : heldCash.ready ? heldCash.held : (serverCounts?.cash_on_delivery_due ?? day.cash);
         const routeSeconds = secondsBetween(day.manifest?.started_at, day.manifest?.completed_at);
 
         hero = (
@@ -1074,7 +1078,7 @@ export function TodayScreen({
         noteNextWaypoint(nextName ? { name: nextName, dueBy: nextDue } : null);
     }, [nextName, nextDue]);
     const shiftPanel =
-        state === 'loading' || state === 'error' ? null : (
+        localDelivery || state === 'loading' || state === 'error' ? null : (
             <HomeShiftPanel
                 driverId={driverId}
                 onDuty={onDuty}
@@ -1086,7 +1090,7 @@ export function TodayScreen({
                 onOpenHours={openHours}
             />
         );
-    if (shiftSettings.breaks && onDuty && (state === 'next' || state === 'empty')) {
+    if (!localDelivery && shiftSettings.breaks && onDuty && (state === 'next' || state === 'empty')) {
         const takeBreak = <TakeBreakButton t={t} onBreak={breakRunning} onPress={breakRunning ? openOnBreak : () => void setDuty('break')} />;
         actions = actions ? (
             <YStack gap={space[2]}>
@@ -1300,7 +1304,7 @@ export function TodayScreen({
                         {/* The shift strip, hours rings and break warnings sit last, below the shortcuts. */}
                         {shiftPanel}
 
-                        {vehicleLoading && state !== 'loading' && state !== 'error' ? <EntrySkeleton testID="home-vehicle-loading" /> : null}
+                        {null}
 
                         {rows.length ? (
                                 <Rise delay={140}>

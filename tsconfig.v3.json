@@ -6,6 +6,7 @@
         "baseUrl": ".",
         "strict": true,
         "noEmit": true,
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
         "skipLibCheck": true,
         "jsx": "react-jsx",
         "allowJs": true,

@@ -351,9 +351,9 @@ export function PaperThumb({ accent, missing }: { accent?: string; missing?: boo
     return (
         <YStack width={44} height={56} borderRadius={8} backgroundColor="#E6EBF2" gap={4} paddingVertical={8} paddingHorizontal={6} flexShrink={0}>
             <YStack height={3} width="70%" backgroundColor={accent as never} />
-            <YStack height={3} backgroundColor={line} />
-            <YStack height={3} width="80%" backgroundColor={line} />
-            <YStack height={3} backgroundColor={line} />
+            <YStack height={3} style={{ backgroundColor: line }} />
+            <YStack height={3} width="80%" style={{ backgroundColor: line }} />
+            <YStack height={3} style={{ backgroundColor: line }} />
         </YStack>
     );
 }

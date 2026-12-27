@@ -63,7 +63,13 @@ export function parseAppLink(url: unknown): AppLink | null {
     const scheme = match[1].toLowerCase();
     let segments = match[2].split('/').filter(Boolean).map(decode);
     // https://host/... — the host is the first segment; a custom scheme's first segment is the kind.
-    if (scheme === 'http' || scheme === 'https') segments = segments.slice(1);
+    if (scheme === 'http' || scheme === 'https') {
+        segments = segments.slice(1);
+        // React Navigation owns the capitalized browser stack routes. Treating
+        // /Orders/OrderDetail as an external link would replace its real orderId
+        // with the screen name on reload, after linking.web restored the state.
+        if (segments[0] === 'Orders') return null;
+    }
     if (segments[0]?.toLowerCase() === 'navigator') segments = segments.slice(1);
     const kind = KIND_OF[segments[0]?.toLowerCase() ?? ''];
     const id = segments[1];

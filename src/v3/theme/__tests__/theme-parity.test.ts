@@ -8,6 +8,8 @@
  */
 import fixture from './__fixtures__/waypoint-themes.json';
 
+jest.mock('../../generated/brand-config', () => ({ __esModule: true, BRAND_DIR: null, default: { schemaVersion: 1 } }));
+
 describe('theme parity', () => {
     const { themes } = require('../themes');
     const { fonts } = require('../fonts');

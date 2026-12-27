@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
-import { YStack, XStack, Button, Text, Image, Card, ScrollView } from 'tamagui';
+import { YStack, XStack, Button, Text, Image, Card, ScrollView, useTheme } from 'tamagui';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import type { Camera as CameraRef } from 'react-native-vision-camera';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -26,6 +26,7 @@ interface CameraCaptureScreenProps {
 }
 
 const CameraCapture = ({ onDone }: CameraCaptureScreenProps) => {
+    const theme = useTheme();
     const cameraRef = useRef<CameraRef>(null);
     const device = useCameraDevice('back');
     const { screenHeight } = useDimensions();
@@ -54,7 +55,6 @@ const CameraCapture = ({ onDone }: CameraCaptureScreenProps) => {
         try {
             const photo = await cameraRef.current.takePhoto({
                 flash: 'off',
-                qualityPrioritization: 'balanced',
             });
             toast.info('Photo captured.', { position: ToastPosition.TOP });
 
@@ -126,12 +126,12 @@ const CameraCapture = ({ onDone }: CameraCaptureScreenProps) => {
             <YStack flex={1} height={screenHeight - MENU_BAR_HEIGHT}>
                 <Camera ref={cameraRef} style={{ flex: 1, width: '100%', height: '100%' }} device={device} isActive={cameraActive} photo={true} />
             </YStack>
-            <YStack width='100%' height={MENU_BAR_HEIGHT} bg='$background' py='$3' space='$4' borderTopWidth={1} borderColor='$borderColorWithShadow'>
+            <YStack width='100%' height={MENU_BAR_HEIGHT} bg='$background' py='$3' space='$4' borderTopWidth={1} style={{ borderColor: theme.borderColorWithShadow?.val as string }}>
                 <XStack ai='center' jc='space-between' px='$4'>
                     <Button onPress={handleSelectFromCameraRoll}>
                         <Button.Text>Gallery</Button.Text>
                     </Button>
-                    <Button onPress={handleTakePhoto} size='$6' circular bg='$blue-500' borderWidth={5} borderColor='$blue-700'>
+                    <Button onPress={handleTakePhoto} size='$6' circular style={{ backgroundColor: theme['blue-500']?.val as string, borderColor: theme['blue-700']?.val as string }} borderWidth={5}>
                         <Button.Text fontSize={14} color='$white'>
                             Snap
                         </Button.Text>
@@ -152,8 +152,8 @@ const CameraCapture = ({ onDone }: CameraCaptureScreenProps) => {
             {showGalleryOverlay && (
                 <YStack pos='absolute' top={0} left={0} w='100%' h='100%' bg='$surface' opacity={0.95}>
                     <XStack jc='flex-end' p='$4'>
-                        <Button size='$3' onPress={closeGalleryOverlay} bg='$default' borderWidth={1} borderColor='$defaultBorder'>
-                            <Button.Text color='$defaultText'>Close</Button.Text>
+                        <Button size='$3' onPress={closeGalleryOverlay} style={{ backgroundColor: theme.default?.val as string, borderColor: theme.defaultBorder?.val as string }} borderWidth={1}>
+                            <Button.Text style={{ color: theme.defaultText?.val as string }}>Close</Button.Text>
                         </Button>
                     </XStack>
 
@@ -162,21 +162,20 @@ const CameraCapture = ({ onDone }: CameraCaptureScreenProps) => {
                             {photos.map((photo, index) => (
                                 <YStack key={index} mx='$3' my='$2'>
                                     <Card width={140} height={140}>
-                                        <Image source={{ uri: photo.uri }} width={140} height={140} resizeMode='cover' borderRadius='$4' />
+                                        <Image source={{ uri: photo.uri }} width={140} height={140} resizeMode='cover' borderRadius={16} />
                                         <Button
                                             pos='absolute'
                                             top={0}
                                             right={0}
                                             mt={-7}
                                             mr={-7}
-                                            bg='$error'
+                                            style={{ backgroundColor: theme.error?.val as string, borderColor: theme.errorBorder?.val as string }}
                                             borderWidth={1}
-                                            borderColor='$errorBorder'
                                             circular
                                             size='$2'
                                             onPress={() => handleDeletePhoto(index)}
                                         >
-                                            <Button.Text color='$errorText'>X</Button.Text>
+                                            <Button.Text style={{ color: theme.errorText?.val as string }}>X</Button.Text>
                                         </Button>
                                     </Card>
                                 </YStack>

@@ -12,6 +12,7 @@ import { useFleetbase } from '../../api';
 import { useCurrentOrganization, useDriver } from '../../data';
 import { useTrackingStatus } from '../../shell/LocationContext';
 import { useDriverId, useFeatures, useFocusCount, useOrganization, useSignOut, type Nav } from '../session';
+import { useBranding } from '../../branding';
 import { useNavigatorSettings } from '../../data/useNavigatorSettings';
 
 /** The native build's version, not package.json's — a bug report has to name the binary the driver is actually running. */
@@ -75,6 +76,7 @@ export function AccountHome({ navigation }: { navigation: Nav }) {
     const reloadToken = useFocusCount();
     const signOut = useSignOut();
     const features = useFeatures();
+    const { localDelivery } = useBranding().features;
     const { showDriverPay } = useNavigatorSettings();
     const { adapter } = useFleetbase();
     return (
@@ -82,7 +84,7 @@ export function AccountHome({ navigation }: { navigation: Nav }) {
             driverId={driverId}
             reloadToken={reloadToken}
             // Earnings is a row only when the organisation shows drivers their pay (Settings → Navigator App → Driver pay).
-            features={{ ...features, earnings: showDriverPay }}
+            features={{ ...features, localDelivery, earnings: !localDelivery && showDriverPay }}
             appVersion={buildVersion()}
             host={adapter.host}
             onNavigate={(route) => navigation.navigate(route, {})}

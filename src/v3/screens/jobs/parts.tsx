@@ -502,7 +502,7 @@ export function FootChip({ label, tone, icon, large }: { label: string; tone?: '
 
 /** The join between two marks: solid green behind the driver, dotted ahead. */
 export function Rail({ done, vertical, flex = 1 }: { done: boolean; vertical?: boolean; flex?: number }) {
-    const line = { borderColor: done ? '$success' : '$textMuted', borderStyle: done ? ('solid' as const) : ('dotted' as const) };
+    const line = { borderColor: done ? ('$success' as const) : ('$textMuted' as const), borderStyle: done ? ('solid' as const) : ('dotted' as const) };
     return vertical ? (
         <YStack flex={flex} width={0} borderLeftWidth={2} marginVertical={4} {...line} />
     ) : (
@@ -513,7 +513,7 @@ export function Rail({ done, vertical, flex = 1 }: { done: boolean; vertical?: b
 /** An order's letter on its colour — the same mark wherever that order appears. */
 export function OrderAvatar({ mark, size = 40 }: { mark?: OrderMark; size?: number }) {
     return (
-        <YStack width={size} height={size} borderRadius={Math.round(size * 0.3)} alignItems="center" justifyContent="center" backgroundColor={mark ? mark.tone : '$surfaceRaised'}>
+        <YStack width={size} height={size} borderRadius={Math.round(size * 0.3)} alignItems="center" justifyContent="center" backgroundColor={mark ? undefined : '$surfaceRaised'} style={mark ? { backgroundColor: mark.tone } : undefined}>
             {mark ? (
                 <Body fontSize={Math.round(size * 0.4)} fontWeight="800" color="#FFFFFF">
                     {mark.letter}

@@ -13,7 +13,7 @@
  * approved, and the banner at the top says so for as long as that is true.
  */
 import React, { useCallback, useRef, useState } from 'react';
-import { Linking, PermissionsAndroid, Platform } from 'react-native';
+import { Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner, XStack, YStack } from 'tamagui';
 import { Body, Secondary } from '../ui/Text';
@@ -55,7 +55,7 @@ function StatusTag({ status, label }: { status: DocumentStatus; label: string })
     return (
         <XStack alignSelf="flex-start" alignItems="center" gap={6} paddingHorizontal={10} height={28} borderRadius={14} borderWidth={1} borderColor={tone.border as never} backgroundColor={tone.fill as never}>
             <Icon name={tone.icon} size={14} color={tone.color} strokeWidth={2.6} />
-            <Body fontSize={13} lineHeight={17} fontWeight="800" color={color}>
+            <Body fontSize={13} lineHeight={17} fontWeight="800" style={{ color }}>
                 {label}
             </Body>
         </XStack>
@@ -149,7 +149,19 @@ function SourceTile({ icon, label, onPress, testID }: { icon: IconName; label: s
 export function DocumentsScreen({ driverId, organizationName, reloadToken }: { driverId?: string | null; organizationName?: string | null; reloadToken?: unknown }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const { documents, summary, isLoading, error, sending, reload, send } = useDriverDocuments(driverId, reloadToken);
+    const { documents, summary, isLoading, error, sending, reload, send, privatePreview } = useDriverDocuments(driverId, reloadToken);
+    const [preview, setPreview] = useState<string | null>(null);
+    const view = useCallback(async (document: DriverDocument) => {
+        if (!document.file?.url) return;
+        try {
+            const privateImage = await privatePreview(document.file.url);
+            if (privateImage) setPreview(privateImage);
+            else await Linking.openURL(document.file.url);
+        } catch (error) {
+            setFailure((error as Error).message);
+            setNoticeState({ key: document.key, kind: 'failed' });
+        }
+    }, [privatePreview]);
     const [choosingFor, setChoosingFor] = useState<DriverDocument | null>(null);
     // What happened to the last send, said on that document's card.
     const [notice, setNoticeState] = useState<{ key: string; kind: Notice } | null>(null);
@@ -267,9 +279,7 @@ export function DocumentsScreen({ driverId, organizationName, reloadToken }: { d
                                 notice={notice?.key === document.key ? notice.kind : null}
                                 failure={failure}
                                 onSend={() => setChoosingFor(document)}
-                                onView={() => {
-                                    if (document.file?.url) void Linking.openURL(document.file.url).catch(() => undefined);
-                                }}
+                                onView={() => void view(document)}
                             />
                         ))}
 
@@ -279,6 +289,10 @@ export function DocumentsScreen({ driverId, organizationName, reloadToken }: { d
                     </>
                 )}
             </Screen>
+
+            <SheetModal visible={preview !== null} onClose={() => setPreview(null)} dismissLabel={t('common.dismiss')} testID="document-private-preview">
+                {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: '100%', height: 400 }} /> : null}
+            </SheetModal>
 
             <SheetModal visible={!!choosingFor} onClose={() => setChoosingFor(null)} onClosed={() => void openPicker()} dismissLabel={t('common.dismiss')} testID="document-source">
                 <YStack
@@ -305,7 +319,7 @@ export function DocumentsScreen({ driverId, organizationName, reloadToken }: { d
                     <XStack gap={space[2]}>
                         <SourceTile icon="camera" label={t('documents.takePhoto')} onPress={() => choose('camera')} testID="document-source-camera" />
                         <SourceTile icon="photo" label={t('documents.choosePhoto')} onPress={() => choose('library')} testID="document-source-library" />
-                        <SourceTile icon="file" label={t('documents.chooseFile')} onPress={() => choose('file')} testID="document-source-file" />
+                        {Platform.OS !== 'web' ? <SourceTile icon="file" label={t('documents.chooseFile')} onPress={() => choose('file')} testID="document-source-file" /> : null}
                     </XStack>
                 </YStack>
             </SheetModal>

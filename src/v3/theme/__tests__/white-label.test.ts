@@ -9,6 +9,9 @@
  * These tests load the theme module fresh with a mocked env each time, so they
  * assert the composed output rather than the intent.
  */
+// These cases exercise legacy env precedence without a client brand file.
+jest.mock('../../generated/brand-config', () => ({ __esModule: true, BRAND_DIR: null, default: { schemaVersion: 1 } }));
+
 function loadThemes(env: Record<string, string>) {
     jest.resetModules();
     jest.doMock('react-native-config', () => env);

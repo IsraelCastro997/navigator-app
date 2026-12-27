@@ -37,7 +37,7 @@ export type ResolvedBranding = {
     boot: { background: string };
     navigation: { tabs: string[]; defaultTab: string; tabOverrides: Partial<Record<string, { icon?: string; labelKey?: string }>> };
     account: { hiddenLinks: string[]; privacyPolicyUrl: string; termsUrl: string | null };
-    features: { earnings: boolean };
+    features: { earnings: boolean; localDelivery?: boolean };
     statuses: Record<string, { tone: StatusTone; labelKey?: string }>;
     screens: BrandingScreens;
 };

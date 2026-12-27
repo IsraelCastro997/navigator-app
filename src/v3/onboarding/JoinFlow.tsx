@@ -18,7 +18,7 @@ import { space } from '../theme/tokens';
 import { useTranslation } from '../i18n/useTranslation';
 import { useSync } from '../shell';
 import { looksLikePhone, normalizePhone } from '../data';
-import { useDriverJoin, type JoinInfo } from '../data/useDriverJoin';
+import { useDriverJoin, type JoinInfo, type MandaditosJoinProfile } from '../data/useDriverJoin';
 import { formatJoinCode, normalizeJoinCode } from '../connection/instanceLink';
 import { AuthScaffold, BigButton, CARD_RADIUS, LinkButton, StepTitle } from './AuthScaffold';
 import { legalLinks, openLegalLink } from '../screens/me/LegalLinks';
@@ -96,6 +96,17 @@ export function JoinFlow({ initialCode, host, onBack, onScan, onSignIn, onCreate
     const [code, setCode] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [wait, setWait] = useState(0);
+    const [profile, setProfile] = useState<MandaditosJoinProfile>({
+        date_of_birth: '',
+        emergency_name: '',
+        emergency_phone: '',
+        vehicle_type: '',
+        terms_accepted: false,
+        terms_version: '',
+    });
+    const terms = info?.mandaditos_terms;
+    const updateProfile = <K extends keyof MandaditosJoinProfile>(key: K, value: MandaditosJoinProfile[K]) =>
+        setProfile((current) => ({ ...current, [key]: value }));
 
     useEffect(() => {
         if (wait <= 0) return;
@@ -127,6 +138,7 @@ export function JoinFlow({ initialCode, host, onBack, onScan, onSignIn, onCreate
                 return;
             }
             setInfo(result.info);
+            setProfile((current) => ({ ...current, terms_accepted: false, terms_version: result.info?.mandaditos_terms?.version ?? '' }));
             setStep('details');
         },
         [lookup, t, once]
@@ -159,7 +171,8 @@ export function JoinFlow({ initialCode, host, onBack, onScan, onSignIn, onCreate
     const finish = useCallback(
         async (entered?: string) => {
             setError(null);
-            const result = await once(() => create({ joinCode: normalizeJoinCode(joinCode), phone: normalizePhone(phone), code: entered ?? code, name }));
+            const registration = terms ? { ...profile, emergency_phone: normalizePhone(profile.emergency_phone) } : undefined;
+            const result = await once(() => create({ joinCode: normalizeJoinCode(joinCode), phone: normalizePhone(phone), code: entered ?? code, name, profile: registration }));
             if (!result) return;
             if (!result.ok) {
                 setError(result.error ?? null);
@@ -168,11 +181,15 @@ export function JoinFlow({ initialCode, host, onBack, onScan, onSignIn, onCreate
             }
             onCreated?.(result.driver);
         },
-        [joinCode, phone, code, name, create, onCreated, once]
+        [joinCode, phone, code, name, terms, profile, create, onCreated, once]
     );
 
     if (step === 'details' && info) {
-        const ready = name.trim().length >= 2 && looksLikePhone(phone);
+        const profileReady = !terms || (Boolean(profile.vehicle_type) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(profile.date_of_birth) &&
+            profile.emergency_name.trim().length > 0 &&
+            looksLikePhone(profile.emergency_phone) && profile.terms_accepted);
+        const ready = name.trim().length >= 2 && looksLikePhone(phone) && profileReady;
         const { privacyPolicyUrl, termsUrl } = legalLinks();
         return (
             <AuthScaffold
@@ -213,6 +230,27 @@ export function JoinFlow({ initialCode, host, onBack, onScan, onSignIn, onCreate
                 <YStack gap={space[4]}>
                     <Field label={t('join.nameLabel')} value={name} onChangeText={setName} placeholder={t('join.namePlaceholder')} autoCapitalize="words" testID="join-name" />
                     <PhoneField label={t('otp.phoneLabel')} value={phone} onChange={setPhone} testID="join-phone" />
+                    {terms ? (
+                        <YStack gap={space[3]}>
+                            <Field label="Fecha de nacimiento" placeholder="AAAA-MM-DD" value={profile.date_of_birth} onChangeText={(value) => updateProfile('date_of_birth', value)} testID="join-date-of-birth" />
+                            <Body>Tipo de vehículo</Body>
+                            <XStack gap={space[2]} flexWrap="wrap">
+                                {([['motorcycle', 'Motocicleta'], ['bicycle', 'Bicicleta']] as const).map(([value, label]) => (
+                                    <Body key={value} accessibilityRole="radio" accessibilityState={{ checked: profile.vehicle_type === value }}
+                                        fontWeight={profile.vehicle_type === value ? '800' : '400'} onPress={() => updateProfile('vehicle_type', value)} testID={`join-${value}`}>
+                                        {label}
+                                    </Body>
+                                ))}
+                            </XStack>
+                            <Field label="Contacto de emergencia" value={profile.emergency_name} onChangeText={(value) => updateProfile('emergency_name', value)} testID="join-emergency-name" />
+                            <PhoneField label="Teléfono de emergencia" value={profile.emergency_phone} onChange={(value) => updateProfile('emergency_phone', value)} testID="join-emergency-phone" />
+                            <Caption>{terms.text}</Caption>
+                            <Body accessibilityRole="checkbox" accessibilityState={{ checked: profile.terms_accepted }}
+                                onPress={() => updateProfile('terms_accepted', !profile.terms_accepted)} testID="join-mandaditos-terms">
+                                {profile.terms_accepted ? '☑' : '☐'} Acepto los términos y condiciones
+                            </Body>
+                        </YStack>
+                    ) : null}
                     {error ? <Banner tone="danger" message={error} testID="join-error" /> : null}
                     {info.documents_required ? <Banner tone="neutral" message={t('join.documents', { organization: info.organization.name, documents: info.documents.join(', ') })} testID="join-documents" /> : null}
                 </YStack>

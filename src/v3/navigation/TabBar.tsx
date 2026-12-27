@@ -119,15 +119,15 @@ function TabBarBase({ state, descriptors, navigation, badges = {} }: BottomTabBa
                     };
 
                     return (
-                        <XStack
+                        <YStack
                             key={route.key}
-                            height={48}
-                            minWidth={64}
+                            flex={1}
+                            height={52}
                             alignItems="center"
                             justifyContent="center"
-                            gap={space[2]}
-                            paddingHorizontal={focused ? 20 : 0}
-                            borderRadius={24}
+                            gap={2}
+                            paddingHorizontal={8}
+                            borderRadius={26}
                             backgroundColor={focused ? '$primary' : '$transparent'}
                             onPress={onPress}
                             onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
@@ -138,7 +138,7 @@ function TabBarBase({ state, descriptors, navigation, badges = {} }: BottomTabBa
                             testID={`tab-${route.name}`}
                         >
                             <YStack>
-                                {renderIcon ? renderIcon({ focused, color, size: 24 }) : Icon ? <Icon size={24} color={color} strokeWidth={2.6} /> : null}
+                                {renderIcon ? renderIcon({ focused, color, size: 20 }) : Icon ? <Icon size={20} color={color} strokeWidth={focused ? 2.6 : 2.1} /> : null}
                                 {badge && !focused ? (
                                     <XStack
                                         position="absolute"
@@ -160,12 +160,10 @@ function TabBarBase({ state, descriptors, navigation, badges = {} }: BottomTabBa
                                     </XStack>
                                 ) : null}
                             </YStack>
-                            {focused ? (
-                                <Body fontSize={15} fontWeight="700" color={color as never} numberOfLines={1}>
-                                    {label}
-                                </Body>
-                            ) : null}
-                        </XStack>
+                            <Micro fontSize={11} fontWeight={focused ? '800' : '600'} color={color as never} numberOfLines={1}>
+                                {label}
+                            </Micro>
+                        </YStack>
                     );
                 })}
             </XStack>

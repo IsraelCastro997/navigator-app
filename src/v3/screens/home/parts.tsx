@@ -172,7 +172,7 @@ export function useChipSkin(dark?: boolean) {
     const shade = useShade();
     const theme = useTheme();
     const page = theme.background?.val as string;
-    return dark
+    return { style: dark
         ? // 88% of the page colour; a brand override that is not a six-digit hex is used as it is.
           { backgroundColor: /^#[0-9a-f]{6}$/i.test(page) ? `${page}E0` : page }
         : {
@@ -182,8 +182,8 @@ export function useChipSkin(dark?: boolean) {
               shadowRadius: 8,
               shadowOffset: { width: 0, height: 2 },
               // Not `elevation`: Tamagui reads that as a shorthand for a full-opacity shadow (see tokens.ts).
-              elevationAndroid: 1,
-          };
+              elevation: 1,
+          } };
 }
 
 /**

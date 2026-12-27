@@ -9,6 +9,8 @@ import useFleetbase from '../hooks/use-fleetbase';
 import { useLanguage } from './LanguageContext';
 import { useNotification } from './NotificationContext';
 import { clearResponseCache } from '../v3/data/responseCache';
+import BackgroundGeolocation from 'react-native-background-geolocation';
+import { getBuildBranding } from '../v3/branding';
 
 const AuthContext = createContext();
 
@@ -172,6 +174,16 @@ export const AuthProvider = ({ children }) => {
             online = online === null ? !state.driver.isOnline : online;
 
             try {
+                if (online && getBuildBranding().branding.features.localDelivery) {
+                    if (Platform.OS === 'web' && globalThis.navigator?.onLine === false) {
+                        throw new Error('No hay conexión. Conéctate a internet antes de activarte.');
+                    }
+                    try {
+                        await BackgroundGeolocation.getCurrentPosition({ persist: false, timeout: 20, maximumAge: 0 });
+                    } catch {
+                        throw new Error('No se pudo obtener tu ubicación. Activa el GPS y permite el acceso a la ubicación antes de activarte.');
+                    }
+                }
                 const driver = await adapter.post(`drivers/${state.driver.id}/toggle-online`, { online });
                 setDriver(driver);
 

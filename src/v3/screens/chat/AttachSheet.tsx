@@ -38,7 +38,7 @@ function Tile({ icon, tone, label, onPress, testID }: { icon: ChatGlyph; tone: s
             accessibilityLabel={label}
             testID={testID}
         >
-            <YStack width={40} height={40} borderRadius={20} backgroundColor={tone} alignItems="center" justifyContent="center">
+            <YStack width={40} height={40} borderRadius={20} style={{ backgroundColor: tone }} alignItems="center" justifyContent="center">
                 <ChatIcon name={icon} size={20} color={TILE_INK} />
             </YStack>
             <Body fontSize={13} lineHeight={17} fontWeight="800" numberOfLines={1}>
