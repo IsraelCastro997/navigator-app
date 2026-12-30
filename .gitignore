@@ -105,3 +105,8 @@ src/v3/generated/
 # Web build
 dist/
 config.bat
+
+# Environment files (never commit local secrets)
+.env
+.env.*
+!.env.example

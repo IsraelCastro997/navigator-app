@@ -77,16 +77,48 @@ module.exports = (env = {}, argv = {}) => {
     return {
         target: 'web',
         mode: production ? 'production' : 'development',
-        devtool: production ? 'source-map' : 'eval-cheap-module-source-map',
+        devtool: production ? false : 'eval-cheap-module-source-map',
         entry: root('index.web.tsx'),
         output: {
             path: root('dist'),
             filename: production ? '[name].[contenthash].js' : '[name].js',
+            chunkFilename: production ? '[name].[contenthash].js' : '[name].js',
             // The hosted preview is served under a share link's path (/p/<token>/), so its files load
             // relative to the page's <base>.
             publicPath: env.publicPath || (process.env.NAVIGATOR_PREVIEW === 'true' ? '' : '/'),
             clean: true,
         },
+        optimization: production
+            ? {
+                  runtimeChunk: 'single',
+                  splitChunks: {
+                      chunks: 'all',
+                      maxInitialRequests: 10,
+                      cacheGroups: {
+                          react: {
+                              test: /[\\/]node_modules[\\/](react|react-dom|react-native-web|scheduler)[\\/]/,
+                              name: 'vendor-react',
+                              priority: 30,
+                          },
+                          tamagui: {
+                              test: /[\\/]node_modules[\\/](@tamagui|tamagui)[\\/]/,
+                              name: 'vendor-tamagui',
+                              priority: 25,
+                          },
+                          maps: {
+                              test: /[\\/]node_modules[\\/](leaflet|@fleetbase|socketcluster)[\\/]/,
+                              name: 'vendor-fleetbase',
+                              priority: 20,
+                          },
+                          vendors: {
+                              test: /[\\/]node_modules[\\/]/,
+                              name: 'vendors',
+                              priority: 10,
+                          },
+                      },
+                  },
+              }
+            : undefined,
         // Warn at a size that would hurt a driver on a mobile connection, not webpack's 244KB.
         performance: { maxAssetSize: 6 * 1024 * 1024, maxEntrypointSize: 6 * 1024 * 1024 },
         module: {
@@ -156,8 +188,41 @@ module.exports = (env = {}, argv = {}) => {
                                 start_url: '/',
                                 scope: '/',
                                 display: 'standalone',
-                                icons: [{ src: '/app-icon.png', sizes: size, type: 'image/png' }],
+                                orientation: 'portrait',
+                                background_color: '#0b1017',
+                                theme_color: '#0b1017',
+                                icons: [{ src: '/app-icon.png', sizes: size, type: 'image/png', purpose: 'any maskable' }],
                             })));
+                            const swPath = root('web', 'sw.js');
+                            if (fs.existsSync(swPath)) {
+                                compilation.emitAsset('sw.js', new webpack.sources.RawSource(fs.readFileSync(swPath)));
+                            }
+                            const htaccess = [
+                                '<IfModule mod_rewrite.c>',
+                                '  RewriteEngine On',
+                                '  RewriteBase /',
+                                '  RewriteCond %{HTTPS} !=on',
+                                '  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]',
+                                '  RewriteCond %{REQUEST_FILENAME} !-f',
+                                '  RewriteCond %{REQUEST_FILENAME} !-d',
+                                '  RewriteRule ^ index.html [L]',
+                                '</IfModule>',
+                                '<IfModule mod_deflate.c>',
+                                '  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json image/svg+xml',
+                                '</IfModule>',
+                                '<IfModule mod_headers.c>',
+                                '  Header always set X-Content-Type-Options "nosniff"',
+                                '  Header always set Referrer-Policy "strict-origin-when-cross-origin"',
+                                '  <FilesMatch "\\.(js|css|woff2|woff|ttf|png|jpg|jpeg|webp|svg)$">',
+                                '    Header set Cache-Control "public, max-age=31536000, immutable"',
+                                '  </FilesMatch>',
+                                '  <FilesMatch "^(index\\.html|sw\\.js|app\\.webmanifest)$">',
+                                '    Header set Cache-Control "no-cache, no-store, must-revalidate"',
+                                '  </FilesMatch>',
+                                '</IfModule>',
+                                '',
+                            ].join('\n');
+                            compilation.emitAsset('.htaccess', new webpack.sources.RawSource(htaccess));
                         });
                     });
                 },
